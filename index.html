@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Respectful Campaigning Initiative Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="header__title">Respectful Campaigning Initiative</h1>
+            <nav class="nav">
+                <button class="nav__item btn btn--outline btn--sm" data-section="dashboard">Dashboard</button>
+                <button class="nav__item btn btn--outline btn--sm" data-section="candidates">Candidate Tracker</button>
+                <button class="nav__item btn btn--outline btn--sm" data-section="compliance">Compliance</button>
+                <button class="nav__item btn btn--outline btn--sm" data-section="community">Community</button>
+                <button class="nav__item btn btn--outline btn--sm" data-section="evaluation">Evaluation</button>
+                <button class="nav__item btn btn--outline btn--sm" data-section="resources">Resources</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section">
+            <div class="container">
+                <h2>Dashboard Overview</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card card">
+                        <div class="card__body">
+                            <h3>Total Candidates</h3>
+                            <div class="metric-value">8</div>
+                            <div class="metric-label">Approached</div>
+                        </div>
+                    </div>
+                    <div class="metric-card card">
+                        <div class="card__body">
+                            <h3>Pledge Signers</h3>
+                            <div class="metric-value">5</div>
+                            <div class="metric-label">62.5% participation</div>
+                        </div>
+                    </div>
+                    <div class="metric-card card">
+                        <div class="card__body">
+                            <h3>Material Reduction</h3>
+                            <div class="metric-value">65%</div>
+                            <div class="metric-label">Average reduction</div>
+                        </div>
+                    </div>
+                    <div class="metric-card card">
+                        <div class="card__body">
+                            <h3>Community Satisfaction</h3>
+                            <div class="metric-value">4.2/5</div>
+                            <div class="metric-label">Based on feedback</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-charts">
+                    <div class="chart-section card">
+                        <div class="card__header">
+                            <h3>Pledge Status Distribution</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="pledgeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-section card">
+                        <div class="card__header">
+                            <h3>Candidate Status Overview</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="statusChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recent-activity card">
+                    <div class="card__header">
+                        <h3>Recent Activity</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="activity-list" id="recentActivity"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Candidate Tracker Section -->
+        <section id="candidates" class="section hidden">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Candidate Tracker</h2>
+                    <button class="btn btn--primary" onclick="showAddCandidateModal()">Add Candidate</button>
+                </div>
+                
+                <div class="filter-controls">
+                    <select class="form-control filter-select" id="statusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Contacted">Contacted</option>
+                        <option value="Interested">Interested</option>
+                        <option value="Not Interested">Not Interested</option>
+                    </select>
+                    <select class="form-control filter-select" id="pledgeFilter">
+                        <option value="">All Candidates</option>
+                        <option value="true">Pledge Signed</option>
+                        <option value="false">No Pledge</option>
+                    </select>
+                </div>
+                
+                <div class="candidates-list" id="candidatesList"></div>
+            </div>
+        </section>
+
+        <!-- Compliance Monitoring Section -->
+        <section id="compliance" class="section hidden">
+            <div class="container">
+                <h2>Compliance Monitoring</h2>
+                
+                <div class="compliance-overview">
+                    <div class="card">
+                        <div class="card__header">
+                            <h3>Material Volume Tracking</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="materialsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="compliance-actions">
+                        <div class="card">
+                            <div class="card__header">
+                                <h3>Report Violation</h3>
+                            </div>
+                            <div class="card__body">
+                                <form class="violation-form" id="violationForm">
+                                    <div class="form-group">
+                                        <label class="form-label">Candidate</label>
+                                        <select class="form-control" id="violationCandidate" required>
+                                            <option value="">Select candidate...</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Violation Type</label>
+                                        <select class="form-control" id="violationType" required>
+                                            <option value="">Select type...</option>
+                                            <option value="excessive-materials">Excessive Materials</option>
+                                            <option value="negative-messaging">Negative Messaging</option>
+                                            <option value="false-claims">False Claims</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Description</label>
+                                        <textarea class="form-control" id="violationDescription" rows="3" required></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Evidence (Photo/Document)</label>
+                                        <input type="file" class="form-control" id="violationEvidence" accept="image/*,.pdf">
+                                    </div>
+                                    <button type="submit" class="btn btn--primary">Submit Report</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Community Engagement Section -->
+        <section id="community" class="section hidden">
+            <div class="container">
+                <h2>Community Engagement</h2>
+                
+                <div class="community-grid">
+                    <div class="events-section card">
+                        <div class="card__header">
+                            <h3>Upcoming Events</h3>
+                            <button class="btn btn--primary btn--sm" onclick="showAddEventModal()">Add Event</button>
+                        </div>
+                        <div class="card__body">
+                            <div class="events-list" id="eventsList"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="engagement-stats card">
+                        <div class="card__header">
+                            <h3>Engagement Statistics</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="stat-item">
+                                <div class="stat-label">Total Volunteer Hours</div>
+                                <div class="stat-value">156</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Average Forum Attendance</div>
+                                <div class="stat-value">38</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Community Feedback Forms</div>
+                                <div class="stat-value">23</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="feedback-section card">
+                    <div class="card__header">
+                        <h3>Collect Community Feedback</h3>
+                    </div>
+                    <div class="card__body">
+                        <form class="feedback-form" id="feedbackForm">
+                            <div class="form-group">
+                                <label class="form-label">Event/Topic</label>
+                                <input type="text" class="form-control" id="feedbackTopic" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Satisfaction Rating</label>
+                                <select class="form-control" id="feedbackRating" required>
+                                    <option value="">Select rating...</option>
+                                    <option value="5">5 - Excellent</option>
+                                    <option value="4">4 - Good</option>
+                                    <option value="3">3 - Average</option>
+                                    <option value="2">2 - Poor</option>
+                                    <option value="1">1 - Very Poor</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Comments</label>
+                                <textarea class="form-control" id="feedbackComments" rows="3"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn--primary">Submit Feedback</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Evaluation Tools Section -->
+        <section id="evaluation" class="section hidden">
+            <div class="container">
+                <h2>Evaluation Tools</h2>
+                
+                <div class="evaluation-grid">
+                    <div class="survey-section card">
+                        <div class="card__header">
+                            <h3>Survey Templates</h3>
+                        </div>
+                        <div class="card__body">
+                            <div class="survey-list">
+                                <div class="survey-item">
+                                    <h4>Candidate Compliance Survey</h4>
+                                    <p>Evaluate campaign material quality and adherence to pledge</p>
+                                    <button class="btn btn--outline btn--sm">Use Template</button>
+                                </div>
+                                <div class="survey-item">
+                                    <h4>Community Satisfaction Survey</h4>
+                                    <p>Measure community response to respectful campaigning</p>
+                                    <button class="btn btn--outline btn--sm">Use Template</button>
+                                </div>
+                                <div class="survey-item">
+                                    <h4>Volunteer Experience Survey</h4>
+                                    <p>Gather feedback from initiative volunteers</p>
+                                    <button class="btn btn--outline btn--sm">Use Template</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="reports-section card">
+                        <div class="card__header">
+                            <h3>Generate Reports</h3>
+                        </div>
+                        <div class="card__body">
+                            <form class="report-form" id="reportForm">
+                                <div class="form-group">
+                                    <label class="form-label">Report Type</label>
+                                    <select class="form-control" id="reportType" required>
+                                        <option value="">Select report type...</option>
+                                        <option value="candidate-summary">Candidate Summary</option>
+                                        <option value="compliance-overview">Compliance Overview</option>
+                                        <option value="community-engagement">Community Engagement</option>
+                                        <option value="full-evaluation">Full Initiative Evaluation</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Date Range</label>
+                                    <div class="date-range">
+                                        <input type="date" class="form-control" id="reportStartDate" required>
+                                        <span>to</span>
+                                        <input type="date" class="form-control" id="reportEndDate" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn--primary">Generate Report</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Resources Section -->
+        <section id="resources" class="section hidden">
+            <div class="container">
+                <h2>Resource Library</h2>
+                
+                <div class="resources-grid">
+                    <div class="resource-card card">
+                        <div class="card__body">
+                            <h3>Community Communication Pledge</h3>
+                            <p>The official pledge document for candidates to sign</p>
+                            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/076de8779c8df03a5527e616dee8df57/966dc220-2cb3-4197-9d48-546c79d8e2e5/84b0170b.md" target="_blank" class="btn btn--outline btn--sm">View Document</a>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-card card">
+                        <div class="card__body">
+                            <h3>Message Decoding Workshop Guide</h3>
+                            <p>Guide for conducting workshops on campaign message analysis</p>
+                            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/076de8779c8df03a5527e616dee8df57/7074e191-ab4c-42f2-80c9-6d0c076a3066/e4d18082.md" target="_blank" class="btn btn--outline btn--sm">View Document</a>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-card card">
+                        <div class="card__body">
+                            <h3>Complete Implementation Guide</h3>
+                            <p>Comprehensive guide for implementing the initiative in your community</p>
+                            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/076de8779c8df03a5527e616dee8df57/cb1f3b42-cede-4667-8bd6-da4f5afd75e2/84446b16.md" target="_blank" class="btn btn--outline btn--sm">View Document</a>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-card card">
+                        <div class="card__body">
+                            <h3>Candidate Outreach Toolkit</h3>
+                            <p>Templates and strategies for approaching candidates</p>
+                            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/076de8779c8df03a5527e616dee8df57/62e29437-fa92-4d33-b551-ff4df3991803/64e32ac5.md" target="_blank" class="btn btn--outline btn--sm">View Document</a>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-card card">
+                        <div class="card__body">
+                            <h3>Evaluation Documentation Framework</h3>
+                            <p>Framework for measuring and documenting initiative success</p>
+                            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/076de8779c8df03a5527e616dee8df57/e8d54cb1-755f-4ac6-b91b-897f570a39ff/abc42a54.md" target="_blank" class="btn btn--outline btn--sm">View Document</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for Adding Candidate -->
+    <div class="modal hidden" id="addCandidateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Candidate</h3>
+                <button class="modal-close" onclick="hideModal('addCandidateModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addCandidateForm">
+                    <div class="form-group">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" id="candidateName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Office</label>
+                        <input type="text" class="form-control" id="candidateOffice" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Party</label>
+                        <input type="text" class="form-control" id="candidateParty" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-control" id="candidateStatus" required>
+                            <option value="">Select status...</option>
+                            <option value="Contacted">Contacted</option>
+                            <option value="Interested">Interested</option>
+                            <option value="Active">Active</option>
+                            <option value="Not Interested">Not Interested</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn--outline" onclick="hideModal('addCandidateModal')">Cancel</button>
+                        <button type="submit" class="btn btn--primary">Add Candidate</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Adding Event -->
+    <div class="modal hidden" id="addEventModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Event</h3>
+                <button class="modal-close" onclick="hideModal('addEventModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addEventForm">
+                    <div class="form-group">
+                        <label class="form-label">Event Title</label>
+                        <input type="text" class="form-control" id="eventTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control" id="eventDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Time</label>
+                        <input type="time" class="form-control" id="eventTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        <input type="text" class="form-control" id="eventLocation" required>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn--outline" onclick="hideModal('addEventModal')">Cancel</button>
+                        <button type="submit" class="btn btn--primary">Add Event</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
